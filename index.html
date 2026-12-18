@@ -9,6 +9,11 @@
 <meta property="og:title" content="배달 한 건, 진짜로 남는 돈은 얼마일까요? — 무료 실수익·권장 판매가 계산기">
 <meta property="og:description" content="배민·쿠팡이츠·요기요 수수료·배달비·광고비·부가세까지 반영한 건당 실수익과 목표 마진 권장 판매가를 3초 만에 계산해 보세요. 무료·로그인 없음.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://jiseoby.github.io/margin-calc/">
+<meta property="og:site_name" content="배달 실수익 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://jiseoby.github.io/margin-calc/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230F172A'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -237,6 +242,17 @@
   .btn.ghost{background:rgba(255,255,255,.07);color:#E2E8F0;border:1px solid rgba(255,255,255,.16);font-size:13.5px}
   .btn.ghost:hover{background:rgba(255,255,255,.12)}
   .btn.ghost.copied{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.5);color:#A7F3D0}
+  .share-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}
+  .share-row .btn{flex:1 1 auto;font-size:13px;padding:12px 14px}
+  .embed-box{margin-top:9px;border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.45);border-radius:13px;padding:12px 13px}
+  .embed-box[hidden]{display:none}
+  .embed-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;
+    font-size:12px;color:#94A3B8;line-height:1.5}
+  .embed-head b{color:#E2E8F0}
+  .embed-head .btn{font-size:12px;padding:9px 12px}
+  .embed-box code{display:block;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;line-height:1.6;color:#A7F3D0;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);
+    border-radius:9px;padding:10px 11px}
   .cta-fine{font-size:11px;color:#7C8BA1;margin:10px 0 0;line-height:1.6}
   .cta-fine b{color:#CBD5E1}
 
@@ -458,6 +474,17 @@
           <a class="btn primary" id="ctaPrimary" href="https://kmong.com/gig/929125?utm_source=margin_calc&amp;utm_medium=cta" target="_blank" rel="noopener">전 메뉴 일괄 계산·맞춤 세팅 맡기기 (크몽 #929125) →</a>
           <button type="button" class="btn ghost" id="copyBtn">📋 계산 결과 복사하기</button>
         </div>
+        <div class="share-row" role="group" aria-label="계산기 공유">
+          <button type="button" class="btn ghost" id="copyLinkBtn">🔗 계산기 링크 복사</button>
+          <button type="button" class="btn ghost" id="embedToggle" aria-expanded="false" aria-controls="embedBox">&lt;/&gt; 블로그·카페 임베드 코드</button>
+        </div>
+        <div class="embed-box" id="embedBox" hidden>
+          <div class="embed-head">
+            <span><b>블로그·카페 임베드 코드</b> — 복사해서 HTML에 붙이면 이 계산기가 그대로 박힙니다.</span>
+            <button type="button" class="btn ghost" id="embedCopyBtn">📋 임베드 코드 복사</button>
+          </div>
+          <code id="embedCode">&lt;iframe src="https://jiseoby.github.io/margin-calc/" width="100%" height="820" style="border:0;border-radius:16px;" loading="lazy"&gt;&lt;/iframe&gt;</code>
+        </div>
         <p class="cta-fine">메뉴 30개·주문 300줄을 한 달치로 자동 집계하는 <b>7시트 풀 배달 엑셀팩(#944855)</b>은 오픈 준비 중 — 지금 필요하면 <b>#929125 문의로 즉시 제작 가능</b>합니다. · 크몽 #929125 판매중 (19,000원~ 파일병원·맞춤 시트 제작)</p>
       </div>
     </section>
@@ -550,6 +577,8 @@
     TARGET_ROUND: 100,  // 권장 판매가 올림 단위(원)
     MAX_MENUS: 3
   };
+  var SHARE_URL = 'https://jiseoby.github.io/margin-calc/';
+  var EMBED_CODE = '<iframe src="' + SHARE_URL + '" width="100%" height="820" style="border:0;border-radius:16px;" loading="lazy"></iframe>';
   var K = 1 / (1 + CONFIG.VAT); // 실매출 중 공급가액 비중 (= 1/1.1)
 
   function n(v) { v = Number(v); return isFinite(v) ? v : 0; }
@@ -698,11 +727,12 @@
 
     lines.push('※ 간이 참고용 · 세무대행 아님. 실제 정산·세액과 다를 수 있습니다.');
     lines.push('전 메뉴 일괄 계산·맞춤 세팅 문의: https://kmong.com/gig/929125?utm_source=margin_calc&utm_medium=cta');
+    lines.push('👉 무료 계산기 바로가기: ' + SHARE_URL);
     return lines.join('\n');
   }
 
   global.DeliveryCalc = {
-    CONFIG: CONFIG, K: K,
+    CONFIG: CONFIG, K: K, SHARE_URL: SHARE_URL, EMBED_CODE: EMBED_CODE,
     calc: calc, calcTarget: calcTarget, calcVat: calcVat, buildSummary: buildSummary,
     won: won, wonExact: wonExact, comma: comma, pct: pct, numText: numText, clamp: clamp
   };
@@ -1159,6 +1189,43 @@
       btn._copyTimer = setTimeout(function () {
         btn.classList.remove('copied');
         btn.textContent = '📋 계산 결과 복사하기';
+      }, 1800);
+    });
+  });
+
+  /* ── 공유 · 임베드 ─────────────────────────────────────── */
+  var LINK_URL = C.SHARE_URL;
+  if ($('embedCode')) $('embedCode').textContent = C.EMBED_CODE;
+
+  $('copyLinkBtn').addEventListener('click', function () {
+    var btn = this;
+    copyText(LINK_URL).then(function (ok) {
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.classList.add('copied');
+      btn.textContent = ok ? '✓ 링크 복사됨!' : '링크 복사 실패 — 주소를 길게 눌러 복사해 주세요';
+      btn._copyTimer = setTimeout(function () {
+        btn.classList.remove('copied');
+        btn.textContent = '🔗 계산기 링크 복사';
+      }, 1800);
+    });
+  });
+
+  $('embedToggle').addEventListener('click', function () {
+    var box = $('embedBox');
+    var open = box.hidden;
+    box.hidden = !open;
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  $('embedCopyBtn').addEventListener('click', function () {
+    var btn = this;
+    copyText(C.EMBED_CODE).then(function (ok) {
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn.classList.add('copied');
+      btn.textContent = ok ? '✓ 임베드 코드 복사됨!' : '임베드 코드 복사 실패';
+      btn._copyTimer = setTimeout(function () {
+        btn.classList.remove('copied');
+        btn.textContent = '📋 임베드 코드 복사';
       }, 1800);
     });
   });
